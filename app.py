@@ -23,12 +23,15 @@ while gameon:
 
     print("Welcome to Blackjack!")
     print(f"You have £{currency} in the bank")
-    wager = input("Please input the amount you wish to wager: £")
-    currency -= int(wager)
-    if wager:
+    money = input("Please input the amount you wish to wager: £")
+    wager = int(money)
+    if wager > 0:
+        currency -= wager
         in_game = True
         player_in = True
         dealer_in = True
+    else:
+        print("Invalid input try again")
 
     while in_game:
 
@@ -43,8 +46,8 @@ while gameon:
             print(f"{cards}")
         player_score = calculate_and_display_hand(players_hand, "Player")
         if blackjack(players_hand, player_score):
-            print(f"You win £{int(wager) * 2.5}")
-            currency += int(wager) * 2.5
+            print(f"You win £{wager * 2.5}")
+            currency += wager * 2.5
             in_game = False
             break
         print("\nDealer Shows: ")
@@ -56,18 +59,44 @@ while gameon:
         while player_in:
             if player_score == 21:
                 break
-            choice = input("\nHit = 1, Stand = 2\n")
-            if choice == "1":
-                players_hand.append(random.choice(list(card_list.keys())))
-                print(f"\nPlayer is dealt a {players_hand[-1]}")
-                player_score = calculate_and_display_hand(players_hand, "Player")
-            elif choice == "2":
-                break
-            if player_score > 21:
-                print("\nYou Busted! Better luck next time")
-                player_in = False
-                in_game = False
-                break
+            if len(players_hand) == 2:
+                choice = input("\nHit = 1, Stand = 2, Double = 3\n")
+                if choice == "1":
+                    players_hand.append(random.choice(list(card_list.keys())))
+                    print(f"\nPlayer is dealt a {players_hand[-1]}")
+                    player_score = calculate_and_display_hand(players_hand, "Player")
+                elif choice == "2":
+                    break
+                elif choice == "3":
+                    if currency > wager:
+                        currency -= wager
+                        wager = wager * 2
+                        players_hand.append(random.choice(list(card_list.keys())))
+                        print(f"\nPlayer is dealt a {players_hand[-1]}")
+                        player_score = calculate_and_display_hand(players_hand, "Player")
+                        player_in = False
+                    else:
+                        print("Player does not have enough money to wager")
+                        continue
+                if player_score > 21:
+                    print("\nYou Busted! Better luck next time")
+                    player_in = False
+                    in_game = False
+                    break
+
+            else:
+                choice = input("\nHit = 1, Stand = 2\n")
+                if choice == "1":
+                    players_hand.append(random.choice(list(card_list.keys())))
+                    print(f"\nPlayer is dealt a {players_hand[-1]}")
+                    player_score = calculate_and_display_hand(players_hand, "Player")
+                elif choice == "2":
+                    break
+                if player_score > 21:
+                    print("\nYou Busted! Better luck next time")
+                    player_in = False
+                    in_game = False
+                    break
         if in_game:
             while dealer_in:
                 dealers_hand.append(random.choice(list(card_list.keys())))
@@ -86,18 +115,18 @@ while gameon:
                         in_game = False
 
                     elif player_score > dealer_score:
-                        print(f"\nCongrats you beat the dealer! You win £{int(wager) * 2}")
-                        currency += int(wager) * 2
+                        print(f"\nCongrats you beat the dealer! You win £{wager * 2}")
+                        currency += wager * 2
                         in_game = False
 
                     elif player_score == dealer_score:
                         print("\nPush, try again")
-                        currency += int(wager)
+                        currency += wager
                         in_game = False
                 if dealer_score > 21:
                     dealer_in = False
-                    print(f"Dealer busts, congrats! You win £{int(wager) * 2}")
-                    currency += int(wager) * 2
+                    print(f"Dealer busts, congrats! You win £{wager * 2}")
+                    currency += wager * 2
                     in_game = False
 
     newgame = input("\nWould you like to play again? Yes = 1, No = 2\n")
